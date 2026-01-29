@@ -11,7 +11,6 @@
 - Keep tests fast enough to run frequently (locally + CI).
 - Focus on the highest-value areas first (core flows, data integrity, critical calculations).
 
----
 
 ## 2. Testing levels (overall)
 - **Unit tests:** Fast, isolated logic tests.
@@ -20,7 +19,6 @@
 
 > We start with unit tests as the baseline.
 
----
 
 ## 3. Test scope (minimal initial scope)
 ### In scope (v0)
@@ -33,7 +31,6 @@
 - Security testing beyond basic checks (post-v0).
 - Extensive UI testing.
 
----
 
 ## 4. Test approach (overall)
 - Prefer **small, deterministic tests** over large brittle ones.
@@ -41,14 +38,12 @@
 - Mock external components in automated tests (unless specifically required).
 - Add tests when fixing bugs (“test-first regression” habit).
 
----
 
 ## 5. Test environment
 - **Local dev:** developer machine + local config.
 - **CI:** run tests on every PR.
 - **Test data:** keep a small dataset or seed scripts for repeatable integration tests.
 
----
 
 ## 6. Entry / exit criteria (overall)
 ### Entry criteria
@@ -60,13 +55,11 @@
 - Integration tests pass (if defined).
 - No known critical bugs in core flows.
 
----
 
 ## 7. Roles & responsibilities
 - **All developers:** write and maintain tests for features they implement (if critical to application).
 - **PR reviewer:** confirms test coverage is reasonable for changed code.
 
----
 
 ## 8. Risks & assumptions
 ### Risks
@@ -78,7 +71,6 @@
 - CI pipeline exists (or will be added) to run tests on PRs.
 - A consistent local environment is available (e.g., Docker for DB if needed).
 
----
 
 ## 9. Test deliverables
 - Automated test suites (unit/integration).
@@ -86,7 +78,6 @@
 - CI configuration that runs tests on PRs.
 - This test plan document (kept up-to-date).
 
----
 
 # Frontend testing plan
 
