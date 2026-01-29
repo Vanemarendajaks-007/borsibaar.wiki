@@ -78,6 +78,7 @@
 - CI configuration that runs tests on PRs.
 - This test plan document (kept up-to-date).
 
+---
 
 # Frontend testing plan
 
