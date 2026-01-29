@@ -83,26 +83,142 @@
 # Frontend testing plan
 
 ## FE objectives
-...
+- Establish basic testing infrastructure for the Next.js frontend
+- Verify that core UI components render correctly
+- Catch obvious regressions early
 
 ## FE scope (v0)
-### In scope
-...
+### In Scope
+
+**Utility Functions**
+- `cn()` - class name merger utility (`lib/utils.ts`)
+
+**Simplest UI Components** (`components/ui/`)
+- `Skeleton` - renders a div with animation class
+- `Input` - renders input element, accepts props
+- `Button` - renders button, handles click
+
 
 ### Out of scope (v0)
-...
+- Complex Radix wrappers (Dialog, Select, Sheet, Tooltip)
+- Page components (Dashboard, Inventory, POS)
+- API route handlers
+- Authentication flows
+- Integration / E2E tests
+- Visual regression testing
 
 ## FE approach
-...
+
+**Do**
+- Test that components render without crashing
+- Test basic props are passed through
+- Use `getByRole` and `getByTestId` queries
+- Keep tests simple and readable
+
+**Don't**
+- Test Radix UI library internals
+- Test CSS/styling
+- Over-mock dependencies
+- Write snapshot tests
 
 ## FE environment
-...
+
+**Tools**
+
+| Tool | Purpose |
+|------|---------|
+| Vitest | Test runner |
+| React Testing Library | Component queries |
+| jsdom | DOM environment |
+
+**Installation**
+
+```bash
+npm install -D vitest @vitejs/plugin-react @testing-library/react @testing-library/jest-dom jsdom
+```
+
+**package.json scripts**
+
+```json
+{
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run"
+  }
+}
+```
+
+**vitest.config.ts**
+
+```typescript
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./vitest.setup.ts'],
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './')
+    }
+  }
+})
+```
+
+**vitest.setup.ts**
+
+```typescript
+import '@testing-library/jest-dom'
+```
+
+**Running Tests**
+
+| Command | Use |
+|---------|-----|
+| `npm test` | Watch mode (local dev) |
+| `npm run test:run` | Single run (CI) |
+
 
 ## FE entry/exit criteria (v0)
-...
+
+**Entry Criteria**
+- Vitest installed and configured
+- One test file runs successfully
+
+**Exit Criteria**
+- `cn()` utility has unit tests
+- `Skeleton`, `Input`, `Button` have render tests
+- All tests pass locally
+- Tests run in CI pipeline
 
 ## FE deliverables
-...
+
+**Test Files**
+
+```
+frontend/
+├── lib/
+│   └── utils.test.ts
+├── components/ui/
+│   ├── skeleton.test.tsx
+│   ├── input.test.tsx
+│   └── button.test.tsx
+├── vitest.config.ts
+└── vitest.setup.ts
+```
+
+**Smoke Checklist (Manual)**
+
+- [ ] App loads without console errors
+- [ ] Login page renders
+- [ ] Dashboard loads after auth
+- [ ] Navigation links work
+
 
 ---
 
