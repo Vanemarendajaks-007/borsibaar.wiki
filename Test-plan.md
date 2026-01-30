@@ -232,16 +232,31 @@ frontend/
 ...
 
 ### Out of scope (v0)
-...
+- Load/performance testing
+- Comprehensive integration tests
+- System tests
+- Extensive OAuth2 flows (beyond “endpoint is protected / accepts token”)
 
 ## BE approach
-...
+- Prefer **unit tests** for calculations and rules.
+- Use **controller tests** for validation + security + status codes.
+- Use integration tests for critical flows only
+- Add a test when fixing a bug (“regression test” habit).
+- Avoid brittle tests (don’t assert exact JSON formatting unless needed).
 
 ## BE environment
 ...
 
 ## BE entry/exit criteria (v0)
-...
+**Entry**
+- Endpoint/service has a clear expected behavior (happy path + 1–2 key edge cases).
+- Validation rules are known (required fields, bounds).
+
+**Exit**
+- CI green (`./mvnw test`)
+- Core flows covered by a small set of tests (not exhaustive):
+  - at least **1–2 tests per core flow**
+  - no flaky tests
 
 ## BE deliverables
 ...
