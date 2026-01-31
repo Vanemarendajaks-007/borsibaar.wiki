@@ -225,11 +225,12 @@ frontend/
 # Backend testing plan
 
 ## BE objectives
-...
+- Catch regressions early in core business logic and API behavior
+- Ensure correct input validation and predictable error handling
 
 ## BE scope (v0)
 ### In scope
-...
+- DTO / input validation
 
 ### Out of scope (v0)
 - Load/performance testing
