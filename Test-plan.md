@@ -246,7 +246,7 @@ frontend/
 - Avoid brittle tests (don’t assert exact JSON formatting unless needed).
 
 ## BE environment
-...
+- Test execution: mvn test
 
 ## BE entry/exit criteria (v0)
 **Entry**
