@@ -238,12 +238,21 @@ frontend/
 - System tests
 - Extensive OAuth2 flows (beyond “endpoint is protected / accepts token”)
 
+## BE core flows (v0)
+We test the highest risk backend flows first (1-2 test per flow: happy path + key invalid case).
+- Auth: protected endpoints require auth. Valid JWT allows access
+- Account onboarding: valid payload -> 204; invalid payload -> 400
+- Sales: create sale happy path; invalid payload -> 400
+- Inventory: update/add stock happy path; invalid payload -> 400
+- Product: create/update happy path; invalid payload -> 400
+
 ## BE approach
 - Prefer **unit tests** for calculations and rules.
 - Use **controller tests** for validation + security + status codes.
 - Use integration tests for critical flows only
 - Add a test when fixing a bug (“regression test” habit).
 - Avoid brittle tests (don’t assert exact JSON formatting unless needed).
+- For BE integration tests, prefer exercising flows via HTTP requests (client-like behavior).
 
 ## BE environment
 - Test execution: mvn test
@@ -295,4 +304,9 @@ backend/
         └── resources/
             └── application.properties
 ```
+**Smoke Checklist (Manual) — Backend (v0)**
+- [ ] `mvn test` passes locally
+- [ ] Protected endpoint without JWT is rejected/redirected
+- [ ] Onboarding: valid payload succeeds; invalid payload returns 400
+- [ ] Sales create: valid payload succeeds; invalid payload returns 400
 
