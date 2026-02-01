@@ -231,10 +231,9 @@ frontend/
 
 ## BE scope (v0)
 ### In scope
-- **DTO / request validation** (required fields, numeric bounds, enums).
-- **Unit tests** for high-stakes logic (pricing, inventory mutations, any “worker” logic).
-- **Controller tests** for the most important endpoints (status codes + validation + auth).
-- **Repository/JPA tests** only when there’s real risk (unique constraints / relationships).
+- DTO / input validation
+- Unit tests for high stake flows (probably no point to test simple CRUD operations)
+- Consider adding integration tests for only most critical flows (**via HTTP**, if we do them)
 
 > v0 rule of thumb:  
 > **Don’t test “simple CRUD” unless it contains rules or constraints** (unique per org, soft delete, derived fields, etc.).
@@ -273,16 +272,24 @@ We test the highest risk backend flows first (**1–2 tests per flow**: happy pa
   - Duplicate name within same organization (if constraint exists) → **400/409**
 
 ## BE approach
-- Prefer **unit tests** for rules/calculations; mock repos/clients.
+- Prefer **unit tests** for rules/calculations; mock repos/clients (AssertJ preferred).
 - Prefer **controller tests** for:
   - validation errors
   - auth requirement
   - correct status codes (200/201/204/400/401/404)
+
+- Consider **HTTP integration tests** (Rest Assured) for only the most critical flows.
+  - These are higher value than “calling controllers directly”, because they emulate real clients.
+  - If we do integration tests, keep them few (e.g. 2–4 total) and flow-based.
+
 - Use **integration/DB tests** only when it’s the cheapest way to catch real issues (constraints/mappings).
 - Add tests when fixing bugs (“regression test” habit).
 - Avoid brittle assertions:
   - don’t assert full JSON blobs unless needed
   - assert key fields + status code + validation error keys
+
+- We do **not** optimize for code coverage in v0 — it’s enough that the **important functional logic is covered**.
+- Quick sanity check: if a test is unlikely to ever fail, we skip it in v0.
 
 ## BE environment
 - Run: `./mvnw test` (or `mvn test`)
@@ -298,7 +305,6 @@ We test the highest risk backend flows first (**1–2 tests per flow**: happy pa
   - In controller tests, either:
     - generate a real JWT (preferred if easy), or
     - mock the security layer / use `@WithMockUser` (if Spring Security setup supports it)
-
 
 ## BE entry/exit criteria (v0)
 ### Entry
