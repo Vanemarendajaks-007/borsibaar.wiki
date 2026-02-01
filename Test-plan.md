@@ -247,6 +247,10 @@ frontend/
 
 ## BE environment
 - Test execution: mvn test
+- Test config: src/test/resources/application.properties
+- DB (tests): H2 in-memory (jdbc:h2:mem:testdb) with MODE=PostgreSQL
+- Schema in tests: hibernate.ddl-auto=none, liquibase disabled, sql init disabled
+- Auth (tests): JWT configured via jwt.secret and jwt.expiration
 
 ## BE entry/exit criteria (v0)
 **Entry**
@@ -260,4 +264,34 @@ frontend/
   - no flaky tests
 
 ## BE deliverables
-...
+**Test Files**
+
+backend/
+└── src/
+    └── test/
+        ├── java/
+        │   └── com/borsibaar/
+        │       ├── config/
+        │       │   └── JwtAuthenticationFilterTest.java
+        │       ├── controller/
+        │       │   ├── AccountControllerTest.java
+        │       │   ├── AuthControllerTest.java
+        │       │   ├── BarStationControllerTest.java
+        │       │   ├── CategoryControllerTest.java
+        │       │   ├── InventoryControllerTest.java
+        │       │   ├── OrganizationControllerTest.java
+        │       │   ├── ProductControllerTest.java
+        │       │   ├── SalesControllerTest.java
+        │       │   └── UserControllerTest.java
+        │       └── service/
+        │           ├── AuthServiceTest.java
+        │           ├── BarStationServiceTest.java
+        │           ├── CategoryServiceTest.java
+        │           ├── InventoryServiceTest.java
+        │           ├── JwtServiceTest.java
+        │           ├── OrganizationServiceTest.java
+        │           ├── ProductServiceTest.java
+        │           └── SalesServiceTest.java
+        └── resources/
+            └── application.properties
+
