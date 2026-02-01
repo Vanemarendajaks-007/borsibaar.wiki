@@ -225,54 +225,94 @@ frontend/
 # Backend testing plan
 
 ## BE objectives
-- Catch regressions early in core business logic and API behavior
-- Ensure correct input validation and predictable error handling
+- Protect **high-risk business logic** (inventory quantity + pricing adjustments).
+- Ensure **API validation + error handling** is predictable (400/401/404).
+- Keep tests **fast + low-maintenance** so they actually get written and run.
 
 ## BE scope (v0)
 ### In scope
-- DTO / input validation
+- **DTO / request validation** (required fields, numeric bounds, enums).
+- **Unit tests** for high-stakes logic (pricing, inventory mutations, any “worker” logic).
+- **Controller tests** for the most important endpoints (status codes + validation + auth).
+- **Repository/JPA tests** only when there’s real risk (unique constraints / relationships).
+
+> v0 rule of thumb:  
+> **Don’t test “simple CRUD” unless it contains rules or constraints** (unique per org, soft delete, derived fields, etc.).
 
 ### Out of scope (v0)
 - Load/performance testing
-- Comprehensive integration tests
-- System tests
-- Extensive OAuth2 flows (beyond “endpoint is protected / accepts token”)
+- Broad “full-stack integration suite”
+- System/E2E tests
+- OAuth2 “full flow” coverage (beyond “protected endpoint requires token”)
 
 ## BE core flows (v0)
-We test the highest risk backend flows first (1-2 test per flow: happy path + key invalid case).
-- Auth: protected endpoints require auth. Valid JWT allows access
-- Account onboarding: valid payload -> 204; invalid payload -> 400
-- Sales: create sale happy path; invalid payload -> 400
-- Inventory: update/add stock happy path; invalid payload -> 400
-- Product: create/update happy path; invalid payload -> 400
+We test the highest risk backend flows first (**1–2 tests per flow**: happy path + key invalid case).
+
+- **Auth / Security**
+  - Protected endpoints require auth (missing/invalid JWT → **401**)
+  - Valid JWT → access is granted (happy path)
+
+- **Onboarding / Organization setup** (if implemented)
+  - Valid payload → success (e.g. **204/200**)
+  - Invalid payload → **400** with validation error body
+
+- **Inventory updates**
+  - Stock in/out updates quantity correctly (and doesn’t go negative if that rule exists)
+  - Invalid payload (negative qty, missing productId, etc.) → **400**
+
+- **Sales / Transactions (POS)**
+  - Create sale happy path updates inventory + price logic as expected (if coupled)
+  - Invalid payload → **400**
+
+- **Automated pricing**
+  - Pricing worker/service adjusts price in the correct direction/step
+  - Respects min/max boundaries (if configured)
+
+- **Products & categories**
+  - Create/update happy path
+  - Duplicate name within same organization (if constraint exists) → **400/409**
 
 ## BE approach
-- Prefer **unit tests** for calculations and rules.
-- Use **controller tests** for validation + security + status codes.
-- Use integration tests for critical flows only
-- Add a test when fixing a bug (“regression test” habit).
-- Avoid brittle tests (don’t assert exact JSON formatting unless needed).
-- For BE integration tests, prefer exercising flows via HTTP requests (client-like behavior).
+- Prefer **unit tests** for rules/calculations; mock repos/clients.
+- Prefer **controller tests** for:
+  - validation errors
+  - auth requirement
+  - correct status codes (200/201/204/400/401/404)
+- Use **integration/DB tests** only when it’s the cheapest way to catch real issues (constraints/mappings).
+- Add tests when fixing bugs (“regression test” habit).
+- Avoid brittle assertions:
+  - don’t assert full JSON blobs unless needed
+  - assert key fields + status code + validation error keys
 
 ## BE environment
-- Test execution: mvn test
-- Test config: src/test/resources/application.properties
-- DB (tests): H2 in-memory (jdbc:h2:mem:testdb) with MODE=PostgreSQL
-- Schema in tests: hibernate.ddl-auto=none, liquibase disabled, sql init disabled
-- Auth (tests): JWT configured via jwt.secret and jwt.expiration
+- Run: `./mvnw test` (or `mvn test`)
+- Test config: `src/test/resources/application.properties`
+- DB for tests (pick the simplest that works):
+  - **Default:** H2 in-memory with `MODE=PostgreSQL`
+  - Liquibase: **disabled** in tests (unless the project already relies on it heavily)
+  - Schema: either
+    - JPA auto schema for tests (`ddl-auto=create-drop`), **or**
+    - Liquibase enabled if H2 supports your changelogs cleanly
+- Auth in tests:
+  - Provide a test JWT secret/expiration
+  - In controller tests, either:
+    - generate a real JWT (preferred if easy), or
+    - mock the security layer / use `@WithMockUser` (if Spring Security setup supports it)
+
 
 ## BE entry/exit criteria (v0)
-**Entry**
-- Endpoint/service has a clear expected behavior (happy path + 1–2 key edge cases).
+### Entry
+- Endpoint/service has defined behavior (happy path + 1–2 edge cases).
 - Validation rules are known (required fields, bounds).
 
-**Exit**
+### Exit
 - CI green (`./mvnw test`)
-- Core flows covered by a small set of tests (not exhaustive):
-  - at least **1–2 tests per core flow**
-  - no flaky tests
+- Each core flow has **at least 1 happy-path + 1 invalid-case** test.
+- No flaky tests.
 
 ## BE deliverables
+- A small test suite covering the core flows above.
+
 **Test Files**
 ```
 backend/
